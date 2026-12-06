@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
     inputs:
       workflow-name:
-        default: foo
         description: Name of the workflow to remove
         required: true
         type: string
@@ -17,9 +16,9 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
       - name: Clean ${{ inputs.workflow-name }}
-        run: sh ./cleaner-manually.sh long18 long18 ${{ inputs.workflow-name }}
+        run: sh ./cleaner-manually.sh long18 long18 "${{ inputs.workflow-name }}"
         working-directory: .github/actions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

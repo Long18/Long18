@@ -12,7 +12,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout Action Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Run Cleaner Script
         run: sh ./cleaner.sh long18 long18

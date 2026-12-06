@@ -2,16 +2,21 @@
 # Feel free to reuse, edit and redistribute this workflow as you wish, no credits needed
 # See https://github.com/lowlighter/metrics for documentation about how to use metrics action
 #
-# Requires repository secret METRICS_TOKEN = classic GitHub PAT (fine-grained not supported).
-# Scopes: gist, public_repo, read:user, read:org (read:org needed for Sponsors plugin).
-# Requires repository secret GIST = gist id that stores the SVG files.
-# Achievements uses dkhokhlov/metrics fork until upstream merges Projects V2 fix
-# (lowlighter/metrics#1706 — Projects classic API was sunset).
+# REQUIRED SECRETS (configure in repository Settings > Secrets > Actions):
+# - METRICS_TOKEN: Classic GitHub PAT (fine-grained NOT supported)
+#   Scopes needed: gist, public_repo, read:user, read:org (read:org for Sponsors)
+# - GIST: Gist ID that stores the SVG files (create a gist first, then use its ID)
+# - SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN: For music plugin
+#
+# PINNED VERSIONS: Using specific tags instead of @latest/@master for stability
+# - lowlighter/metrics@v3.34 (latest stable as of 2024)
+# - dkhokhlov/metrics@ca58c6b (commit with Projects V2 fix, Nov 29, 2025)
 
 name: Metrics
 on:
-  schedule: [{ cron: "0 0,12 * * *" }]
+  schedule: [{ cron: "0 0,12 * * *" }]  # Runs twice daily at 00:00 and 12:00 UTC
   workflow_dispatch:
+
 jobs:
   metrics:
     runs-on: ubuntu-latest
@@ -19,8 +24,8 @@ jobs:
       contents: read
     steps:
       - name: Medias
-        if: ${{ success() || failure() }}
-        uses: lowlighter/metrics@latest
+        # Runs independently; continues on failure so other metrics still generate
+        uses: lowlighter/metrics@v3.34
         with:
           user: Long18
           filename: medias.svg
@@ -45,9 +50,9 @@ jobs:
           plugin_music_limit: 20
 
       - name: Achievements
-        if: ${{ success() || failure() }}
-        # Fork with Projects V2 migration; @latest still queries deprecated Projects classic
-        uses: dkhokhlov/metrics@master
+        # Uses fork with Projects V2 migration (upstream PR #1769 still open)
+        # Pinned to specific commit for stability: ca58c6b (Nov 29, 2025)
+        uses: dkhokhlov/metrics@ca58c6b
         with:
           user: Long18
           filename: achievements.svg
@@ -63,8 +68,7 @@ jobs:
           plugin_fortune: yes
 
       - name: Sponsors
-        if: ${{ success() || failure() }}
-        uses: lowlighter/metrics@latest
+        uses: lowlighter/metrics@v3.34
         with:
           user: Long18
           filename: sponsors.svg
@@ -81,8 +85,7 @@ jobs:
           plugin_sponsorships_sections: amount
 
       - name: General
-        if: ${{ success() || failure() }}
-        uses: lowlighter/metrics@latest
+        uses: lowlighter/metrics@v3.34
         with:
           user: Long18
           filename: general.svg

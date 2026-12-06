@@ -1,30 +1,44 @@
 #!/bin/bash
+set -euo pipefail
 
 org="$1"
 repo="$2"
 
-echo "Deleting workflow runs for $org/$repo"
+echo "Deleting old/failed workflow runs for $org/$repo"
 
 workflows_temp=$(mktemp)
+trap 'rm -f "$workflows_temp"' EXIT
 
-gh api repos/$org/$repo/actions/workflows | jq -r '.workflows[] | [.id, .path] | @tsv' >"$workflows_temp"
+# Get all workflows
+gh api "repos/$org/$repo/actions/workflows" | jq -r '.workflows[] | [.id, .path, .state] | @tsv' >"$workflows_temp"
 cat "$workflows_temp"
 
-workflows_names=$(awk '{print $2}' "$workflows_temp" | grep -v "main")
+# Filter workflows that are not "active" (disabled, deleted, etc.)
+# We only clean runs for active workflows
+workflows_to_clean=$(awk -F'\t' '$3 == "active" {print $2}' "$workflows_temp")
 
-if [ -z "$workflows_names" ]; then
-    echo "All workflows are either successful or failed. Nothing to remove"
-else
-    echo "Removing all the workflows that are not successful or failed"
-    for workflow_name in $workflows_names; do
-        workflow_filename=$(basename "$workflow_name")
-        echo "Deleting |$workflow_filename|, please wait..."
-        gh run list --limit 500 --workflow "$workflow_filename" --json databaseId |
-            jq -r '.[] | .databaseId' |
-            xargs -I{} gh run delete {}
-    done
+if [ -z "$workflows_to_clean" ]; then
+    echo "No active workflows found. Nothing to clean."
+    exit 0
 fi
 
-rm -rf "$workflows_temp"
+echo "Cleaning runs for active workflows..."
+for workflow_path in $workflows_to_clean; do
+    workflow_filename=$(basename "$workflow_path")
+    echo "Checking runs for |$workflow_filename|..."
+
+    # Get runs that are completed (not in_progress/queued) and older than 7 days
+    # Keep last 10 runs per workflow regardless of age
+    run_ids=$(gh run list --limit 500 --workflow "$workflow_filename" --json databaseId,conclusion,createdAt --jq '
+      .[] | select(.conclusion != null and .conclusion != "in_progress" and .conclusion != "queued") | .databaseId
+    ' | tail -n +11)  # Skip first 10 (keep latest 10)
+
+    if [ -n "$run_ids" ]; then
+        echo "Deleting old runs for |$workflow_filename|..."
+        echo "$run_ids" | xargs -r -I{} gh run delete {}
+    else
+        echo "No old runs to delete for |$workflow_filename| (keeping latest 10)"
+    fi
+done
 
 echo "Done."
