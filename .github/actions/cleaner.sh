@@ -4,6 +4,12 @@ set -euo pipefail
 org="$1"
 repo="$2"
 
+# Validate org/repo format: only alphanumeric, dash, underscore allowed
+if [[ ! "$org" =~ ^[a-zA-Z0-9_-]+$ ]] || [[ ! "$repo" =~ ^[a-zA-Z0-9_.-]+$ ]]; then
+    echo "Error: Invalid org/repo format. Only alphanumeric, dash, underscore, and dot allowed." >&2
+    exit 1
+fi
+
 echo "Deleting old/failed workflow runs for $org/$repo"
 
 workflows_temp=$(mktemp)
