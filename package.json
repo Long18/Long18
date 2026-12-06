@@ -8,7 +8,7 @@
   "main": "index.js",
   "dependencies": {
     "colors": "^1.4.0",
-    "commander": "^15.0.0",
+    "commander": "^15.1.0",
     "debug": "^4.4.3",
     "fs-extra": "^11.4.1",
     "git-changelog": "^2.0.0",
