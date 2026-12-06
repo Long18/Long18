@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Medias
         # Runs independently; continues on failure so other metrics still generate
-        uses: lowlighter/metrics@v3.34
+        uses: lowlighter/metrics@v4
         with:
           user: Long18
           filename: medias.svg
@@ -68,7 +68,7 @@ jobs:
           plugin_fortune: yes
 
       - name: Sponsors
-        uses: lowlighter/metrics@v3.34
+        uses: lowlighter/metrics@v4
         with:
           user: Long18
           filename: sponsors.svg
@@ -85,7 +85,7 @@ jobs:
           plugin_sponsorships_sections: amount
 
       - name: General
-        uses: lowlighter/metrics@v3.34
+        uses: lowlighter/metrics@v4
         with:
           user: Long18
           filename: general.svg
