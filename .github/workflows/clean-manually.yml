@@ -28,7 +28,7 @@ jobs:
           echo "Workflow name validated: $workflow_name"
 
       - name: Clean ${{ inputs.workflow-name }}
-        run: sh ./cleaner-manually.sh long18 long18 "${{ inputs.workflow-name }}"
+        run: sh ./cleaner-manually.sh "${{ github.repository_owner }}" "${{ github.repository }}" "${{ inputs.workflow-name }}"
         working-directory: .github/actions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

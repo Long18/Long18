@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Cleaner Script
-        run: sh ./cleaner.sh long18 long18
+        run: sh ./cleaner.sh "${{ github.repository_owner }}" "${{ github.repository }}"
         working-directory: .github/actions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
