@@ -52,7 +52,7 @@ jobs:
       - name: Achievements
         # Uses fork with Projects V2 migration (upstream PR #1769 still open)
         # Pinned to specific commit for stability: ca58c6b (Nov 29, 2025)
-        uses: dkhokhlov/metrics@ca58c6b
+        uses: dkhokhlov/metrics@ca58c6bb513e4a04afca0ad2e46b943b543f74cc
         with:
           user: Long18
           filename: achievements.svg
