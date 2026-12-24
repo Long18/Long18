@@ -1,22 +1,26 @@
 name: Remove Expired Workflow Runs
+
 on:
-  schedule: [{ cron: "30 1 * * *" }]
+  schedule:
+    - cron: "30 1 * * *"
   workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
 
 jobs:
   clean:
     name: Clean Expired Workflow Runs
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
+
     steps:
       - name: Checkout Action Code
         uses: actions/checkout@v7
 
       - name: Run Cleaner Script
-        run: sh ./cleaner.sh "${{ github.repository_owner }}" "${{ github.repository }}"
+        shell: bash
         working-directory: .github/actions
+        run: bash ./cleaner.sh "${{ github.repository }}"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
